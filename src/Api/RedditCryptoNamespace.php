@@ -91,6 +91,8 @@ final class RedditCryptoNamespace extends PlatformNamespace
     }
 
     /**
+     * Read active_symbols for the active token count. active_tickers is a deprecated alias.
+     *
      * @param array{from?: string, to?: string, days?: int} $options
      * @return array<string, mixed>|list<mixed>
      */
