@@ -61,6 +61,35 @@ final class AdanosClientTest extends TestCase
         self::assertArrayNotHasKey('days', $query);
     }
 
+    public function testSubredditHistoryKeepsNullSentimentAndPassesFilters(): void
+    {
+        $client = $this->clientWithResponses(
+            new Response(200, [], '[{"ticker":"AAPL","sentiment_score":null}]'),
+            new Response(200, [], '[]')
+        );
+        $stocks = $client->reddit->trendingSubredditTickers([
+            'from' => '2026-12-05',
+            'to' => '2026-12-05',
+            'subreddits' => 'r/stocks,investing',
+            'limit' => 1,
+            'offset' => 0,
+        ]);
+        self::assertSame([['ticker' => 'AAPL', 'sentiment_score' => null]], $stocks);
+        self::assertSame([], $client->crypto->trendingSubredditTokens());
+
+        $stocksUri = $this->history[0]['request']->getUri();
+        self::assertSame('/reddit/stocks/v1/trending/subreddits/tickers', $stocksUri->getPath());
+        parse_str($stocksUri->getQuery(), $params);
+        self::assertSame([
+            'from' => '2026-12-05', 'to' => '2026-12-05', 'limit' => '1',
+            'offset' => '0', 'subreddits' => 'r/stocks,investing',
+        ], $params);
+        self::assertSame(
+            '/reddit/crypto/v1/trending/subreddits/tokens',
+            $this->history[1]['request']->getUri()->getPath()
+        );
+    }
+
     public function testRedditMentionsSerializesInheritedFlag(): void
     {
         $client = $this->clientWithResponses(new Response(200, [], '{"mentions":[]}'));
