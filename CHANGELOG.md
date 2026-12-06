@@ -7,6 +7,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-06
+
+- Add daily subreddit history for Reddit Stocks and Reddit Crypto.
+- Document the preferred Reddit Crypto `active_symbols` field and its deprecated `active_tickers` alias.
+
 ## [1.3.1] - 2026-11-16
 
 ### Changed
