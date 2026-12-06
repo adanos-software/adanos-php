@@ -28,6 +28,22 @@ final class RedditNamespace extends PlatformNamespace
     }
 
     /**
+     * Get one row per UTC day, subreddit and asset, oldest day first.
+     *
+     * @param array{from?: string, to?: string, days?: int, limit?: int, offset?: int, subreddits?: string} $options
+     * @return array<string, mixed>|list<mixed>
+     */
+    public function trendingSubredditTickers(array $options = []): array
+    {
+        return $this->get('/trending/subreddits/tickers', [
+            ...$this->periodParams($options),
+            'limit' => $options['limit'] ?? null,
+            'offset' => $options['offset'] ?? null,
+            'subreddits' => $options['subreddits'] ?? null,
+        ]);
+    }
+
+    /**
      * @param array{from?: string, to?: string, days?: int, limit?: int, offset?: int} $options
      * @return array<string, mixed>|list<mixed>
      */
