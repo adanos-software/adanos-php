@@ -49,6 +49,10 @@ $stocks = $client->reddit->trendingSubredditTickers($options + ['subreddits' => 
 $tokens = $client->crypto->trendingSubredditTokens($options + ['subreddits' => 'cryptocurrency']);
 ```
 
+## API 1.58.2 compatibility
+
+News and Polymarket accept country-qualified listing symbols such as `SAP.DE` on detail, compare, and search. Use the canonical key in the response's `ticker` field for follow-up requests. Stock detail also returns `type` (`stock` or `etf`). Find replacement keys for retired suffixes with search. See the [country suffix list](https://adanos.com/ticker-database/country-suffixes/).
+
 ## API 1.57.0 behavior
 
 API 1.57.0 reports Buzz independently of sentiment. Compare Buzz within the same API version. Stored daily values can still use the earlier formula. Trending without qualifying rows returns an empty list. A null sentiment score or share means the API has no rating for that result. News can also return null scores and labels for individual mentions. Health counters can be null. X exposes `unique_authors` on trending, detail and compare. On Reddit Crypto `/market-sentiment`, read `active_symbols` for the number of active symbols. The deprecated `active_tickers` alias stays in the response with the same value.

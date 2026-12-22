@@ -54,6 +54,10 @@ final class PolymarketNamespace extends PlatformNamespace
     }
 
     /**
+     * Accepts a canonical ticker or a country-qualified listing symbol.
+     *
+     * The response contains the canonical ticker and, on API 1.58+, type (stock or etf).
+     *
      * @param array{from?: string, to?: string, days?: int} $options
      * @return array<string, mixed>|list<mixed>
      */

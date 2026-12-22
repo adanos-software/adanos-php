@@ -35,6 +35,19 @@ final class AdanosClientTest extends TestCase
         );
     }
 
+    public function testStockDetailPreservesCanonicalTickerAndType(): void
+    {
+        $client = $this->clientWithResponses(
+            new Response(200, [], '{"ticker":"PHIA","found":true,"type":"stock"}'),
+            new Response(200, [], '{"ticker":"SPY","found":true,"type":"etf"}')
+        );
+
+        self::assertSame(['ticker' => 'PHIA', 'found' => true, 'type' => 'stock'], $client->news->stock('PHG.US'));
+        self::assertSame(['ticker' => 'SPY', 'found' => true, 'type' => 'etf'], $client->polymarket->stock('SPY.US'));
+        self::assertSame('/news/stocks/v1/stock/PHG.US', $this->history[0]['request']->getUri()->getPath());
+        self::assertSame('/polymarket/stocks/v1/stock/SPY.US', $this->history[1]['request']->getUri()->getPath());
+    }
+
     public function testRedditTrendingBuildsExpectedRequest(): void
     {
         $client = $this->clientWithResponses(new Response(200, [], '[{"ticker":"TSLA"}]'));
