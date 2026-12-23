@@ -7,6 +7,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-22
+
+- Document and test the News and Polymarket detail `type` field.
+- Cover country-qualified listings and canonical ticker responses on API 1.58.2.
+
 ## [1.4.0] - 2026-12-06
 
 - Add daily subreddit history for Reddit Stocks and Reddit Crypto.
