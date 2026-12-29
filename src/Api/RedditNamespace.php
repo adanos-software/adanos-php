@@ -113,7 +113,7 @@ final class RedditNamespace extends PlatformNamespace
     }
 
     /**
-     * @param list<string> $tickers Up to 10 tickers. Entries containing a dollar sign get zero activity.
+     * @param list<string> $tickers Up to 10 distinct tickers, ignoring case. Entries with a $ get zero activity.
      * @param array{from?: string, to?: string, days?: int} $options
      * @return array<string, mixed>|list<mixed>
      */

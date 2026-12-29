@@ -78,7 +78,7 @@ final class RedditCryptoNamespace extends PlatformNamespace
     }
 
     /**
-     * @param list<string> $symbols Up to 10 symbols. Entries containing a dollar sign get zero activity.
+     * @param list<string> $symbols Up to 10 distinct symbols, ignoring case. Entries with a $ get zero activity.
      * @param array{from?: string, to?: string, days?: int} $options
      * @return array<string, mixed>|list<mixed>
      */
