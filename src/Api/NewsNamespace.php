@@ -59,7 +59,7 @@ final class NewsNamespace extends PlatformNamespace
     }
 
     /**
-     * Accepts a canonical ticker or a country-qualified listing symbol.
+     * Accepts a company or ETF key or a listing symbol, with or without a country suffix.
      *
      * The response contains the canonical ticker and, on API 1.58+, type (stock or etf).
      *
@@ -105,7 +105,9 @@ final class NewsNamespace extends PlatformNamespace
     }
 
     /**
-     * @param list<string> $tickers
+     * The API combines aliases of one company into one row. Use each row's ticker to identify it.
+     *
+     * @param list<string> $tickers Up to 10 keys or listing symbols without dollar signs.
      * @param array{from?: string, to?: string, days?: int} $options
      * @return array<string, mixed>|list<mixed>
      */

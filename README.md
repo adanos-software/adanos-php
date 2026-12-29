@@ -1,8 +1,8 @@
 # adanos/adanos-php
 
-PHP SDK for the [Adanos Market Sentiment API](https://api.adanos.com/docs).
+PHP SDK for the [Adanos Market Sentiment API](https://adanos.com/docs).
 
-Target API version: `1.55.0`.
+This SDK targets API `1.60.1`.
 
 ## Install
 
@@ -49,15 +49,22 @@ $stocks = $client->reddit->trendingSubredditTickers($options + ['subreddits' => 
 $tokens = $client->crypto->trendingSubredditTokens($options + ['subreddits' => 'cryptocurrency']);
 ```
 
-## API 1.58.2 compatibility
+## API 1.60.1 compatibility
 
-News and Polymarket accept country-qualified listing symbols such as `SAP.DE` on detail, compare, and search. Use the canonical key in the response's `ticker` field for follow-up requests. Stock detail also returns `type` (`stock` or `etf`). Find replacement keys for retired suffixes with search. See the [country suffix list](https://adanos.com/ticker-database/country-suffixes/).
+X, News and Polymarket now use the same ticker for a company. A listing such as `GOOG` can return `GOOGL`. Use the response's `ticker` for later requests. Search also finds former symbols such as `BK` for `BNY` and lists the current holder first. News and Polymarket stock details also include `type` (`stock` or `etf`).
+
+- Use `BRK` for Berkshire on these three services. Share classes such as `BRK.B` return HTTP 422. Reddit Stocks still accepts share classes.
+- Listings work with or without a [country suffix](https://adanos.com/ticker-database/country-suffixes/), for example `SAP.DE`. Unknown or ambiguous symbols return 404 on detail and mentions. A temporary lookup failure returns 503.
+- Compare accepts up to ten entries. `GOOG` and `GOOGL` use two slots but share one result. Match by ticker instead of position.
+- Send `TSLA` or `BTC` without a `$`. The SDK passes symbols through. A `$` anywhere in a ticker or token path returns 422. Compare gives that entry a zero-activity row. Search still ignores `$`.
+
+If you stored X tickers before API 1.60, search by company name to refresh them. For example, Airbus now uses `AIR.PA`. Refresh saved X history after the recount. Market Buzz now estimates the rest of the current UTC day from comparable weekdays or weekend days.
 
 ## API 1.57.0 behavior
 
 API 1.57.0 reports Buzz independently of sentiment. Compare Buzz within the same API version. Stored daily values can still use the earlier formula. Trending without qualifying rows returns an empty list. A null sentiment score or share means the API has no rating for that result. News can also return null scores and labels for individual mentions. Health counters can be null. X exposes `unique_authors` on trending, detail and compare. On Reddit Crypto `/market-sentiment`, read `active_symbols` for the number of active symbols. The deprecated `active_tickers` alias stays in the response with the same value.
 
-Search accepts 1 to 100 characters and matches single characters against exact symbols only. The maximum pagination offset is 2,147,483,647. Raw mentions return HTTP 404 for unsupported Reddit or X assets. For temporary lookup failures, handle HTTP 503. News and Polymarket Compare return a zero-activity row for an invalid entry and accept cashtags.
+Search accepts 1 to 100 characters and matches single characters against exact symbols only. The maximum pagination offset is 2,147,483,647. Raw mentions return HTTP 404 for unsupported Reddit or X assets. For temporary lookup failures, handle HTTP 503.
 
 ## Examples
 
@@ -88,10 +95,10 @@ $explanation = $client->news->explain('NVDA');
 $results = $client->news->search('Nvidia', ['limit' => 10]);
 $comparison = $client->news->compare(['NVDA', 'AAPL']);
 $market = $client->news->marketSentiment();
-$vod = $client->news->stock('VOD.L');
+$sap = $client->news->stock('SAP.DE');
 ```
 
-News accepts exchange-qualified tickers such as `VOD.L`. Use the ticker returned
+News accepts country-qualified symbols such as `SAP.DE`. Use the ticker returned
 by search or trending when calling stock, mentions, explain, or compare.
 
 ### X/Twitter
@@ -100,7 +107,7 @@ by search or trending when calling stock, mentions, explain, or compare.
 $trending = $client->x->trending(['limit' => 20]);
 $nvda = $client->x->stock('NVDA');
 $mentions = $client->x->mentions('NVDA', ['limit' => 10]);
-$comparison = $client->x->compare(['NVDA', 'AMD']);
+$comparison = $client->x->compare(['GOOG', 'GOOGL']); // One row under GOOGL.
 $market = $client->x->marketSentiment();
 ```
 
@@ -114,14 +121,7 @@ $comparison = $client->polymarket->compare(['AAPL', 'TSLA']);
 $market = $client->polymarket->marketSentiment();
 ```
 
-Polymarket uses Instrument Graph keys: one company key for its stocks, ADRs and share
-classes, and separate keys for ETFs. Documented venue suffixes such as `SAP.DE` are valid.
-Use `BRK`, not `BRK.B` or `BRK-B`; `BK` is now `BNY` and `DAX` is now `EWG`.
-Use `search()` to find the current key. Stock and mentions return `404` for keys absent
-from the Graph, `422` for invalid spelling (including cashtags and share classes), and
-`503` when the Graph is unavailable. Compare sends keys unchanged and preserves
-zero-activity rows without a company name for unknown keys. Unavailable `buzz_score`
-and raw `strike_price` values can be `null`; check before arithmetic.
+Polymarket gives ETFs separate keys. Check `buzz_score` and raw `strike_price` for `null` before doing arithmetic.
 
 Polymarket stock responses can include a `pulse` block with a compact current interpretation and data-quality evidence. `unique_traders` can be `null` when retained wallet-level trades do not fully cover the requested window. Daily trend items expose `bullish_pct` and `bearish_pct`.
 
