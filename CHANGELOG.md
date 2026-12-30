@@ -7,6 +7,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-30
+
+### API 1.60.1 compatibility
+
+- Document how X, News and Polymarket resolve listing aliases. Comparing `GOOG` and `GOOGL` uses two of the ten distinct spellings and returns one company row. Case variants count once.
+- Clarify ticker validation and lookup errors. On these three services, use `BRK` for Berkshire. `BRK.B` returns HTTP 422, an unknown ticker returns 404 on detail requests, and a temporary lookup failure returns 503.
+- The SDK still sends the supplied symbols and returns the API response as an array. This patch updates documentation and regression tests.
+
 ## [1.4.1] - 2026-12-22
 
 - Document and test the News and Polymarket detail `type` field.
