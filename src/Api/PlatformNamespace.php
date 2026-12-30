@@ -38,6 +38,13 @@ abstract class PlatformNamespace
      */
     protected function periodParams(array $options): array
     {
+        if (isset($options['days'])) {
+            @trigger_error(
+                'The "days" option is deprecated and works until Adanos API 2.0.0. Use "from" and "to" instead.',
+                E_USER_DEPRECATED
+            );
+        }
+
         return [
             'from' => $options['from'] ?? null,
             'to' => $options['to'] ?? null,
