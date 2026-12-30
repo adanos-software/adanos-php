@@ -54,7 +54,7 @@ final class PolymarketNamespace extends PlatformNamespace
     }
 
     /**
-     * Accepts a canonical ticker or a country-qualified listing symbol.
+     * Accepts a company or ETF key or a listing symbol, with or without a country suffix.
      *
      * The response contains the canonical ticker and, on API 1.58+, type (stock or etf).
      *
@@ -92,7 +92,9 @@ final class PolymarketNamespace extends PlatformNamespace
     }
 
     /**
-     * @param list<string> $tickers
+     * The API combines aliases of one company into one row. Use each row's ticker to identify it.
+     *
+     * @param list<string> $tickers Up to 10 distinct keys or listings, ignoring case. Aliases count separately.
      * @param array{from?: string, to?: string, days?: int} $options
      * @return array<string, mixed>|list<mixed>
      */

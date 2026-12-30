@@ -54,6 +54,9 @@ final class XNamespace extends PlatformNamespace
     }
 
     /**
+     * Supply a company or ETF key or a listing symbol, e.g. BRK, GOOG or SAP.DE.
+     * Read the returned ticker for the canonical key. BRK.B returns HTTP 422.
+     *
      * @param array{from?: string, to?: string, days?: int} $options
      * @return array<string, mixed>|list<mixed>
      */
@@ -96,7 +99,9 @@ final class XNamespace extends PlatformNamespace
     }
 
     /**
-     * @param list<string> $tickers
+     * The API combines aliases of one company into one row. Use each row's ticker to identify it.
+     *
+     * @param list<string> $tickers Up to 10 distinct keys or listings, ignoring case. Aliases count separately.
      * @param array{from?: string, to?: string, days?: int} $options
      * @return array<string, mixed>|list<mixed>
      */

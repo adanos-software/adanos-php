@@ -48,6 +48,44 @@ final class AdanosClientTest extends TestCase
         self::assertSame('/polymarket/stocks/v1/stock/SPY.US', $this->history[1]['request']->getUri()->getPath());
     }
 
+    public function testXPreservesListingRequestsAndCanonicalRows(): void
+    {
+        $client = $this->clientWithResponses(
+            new Response(200, [], '{"ticker":"GOOGL","found":false}'),
+            new Response(200, [], '{"ticker":"SAP","count":0,"results":[]}'),
+            new Response(200, [], '{"ticker":"BNY","explanation":"Example"}'),
+            new Response(200, [], '{"stocks":[{"ticker":"GOOGL","buzz_score":null},{"ticker":"MS$F","buzz_score":0}]}')
+        );
+
+        self::assertSame('GOOGL', $client->x->stock('GOOG')['ticker']);
+        self::assertSame('SAP', $client->x->mentions('SAP.DE')['ticker']);
+        self::assertSame('BNY', $client->x->explain('BK')['ticker']);
+        $result = $client->x->compare(['GOOG', 'GOOGL', 'MS$F']);
+        self::assertSame(['GOOGL', 'MS$F'], array_column($result['stocks'], 'ticker'));
+        self::assertSame([null, 0], array_column($result['stocks'], 'buzz_score'));
+        self::assertSame('/x/stocks/v1/stock/GOOG', $this->history[0]['request']->getUri()->getPath());
+        self::assertSame('/x/stocks/v1/stock/SAP.DE/mentions', $this->history[1]['request']->getUri()->getPath());
+        self::assertSame('/x/stocks/v1/stock/BK/explain', $this->history[2]['request']->getUri()->getPath());
+        parse_str($this->history[3]['request']->getUri()->getQuery(), $query);
+        self::assertSame('GOOG,GOOGL,MS$F', $query['tickers']);
+    }
+
+    public function testXLookupOutagePreservesErrorAndSearchQuery(): void
+    {
+        $client = $this->clientWithResponses(new Response(503, [], '{"detail":"X identity lookup unavailable"}'));
+
+        try {
+            $client->x->search('$GOOG');
+            self::fail('Expected ApiException.');
+        } catch (ApiException $exception) {
+            self::assertSame(503, $exception->getStatusCode());
+            self::assertSame('X identity lookup unavailable', $exception->getDetail());
+        }
+
+        parse_str($this->history[0]['request']->getUri()->getQuery(), $query);
+        self::assertSame('$GOOG', $query['q']);
+    }
+
     public function testRedditTrendingBuildsExpectedRequest(): void
     {
         $client = $this->clientWithResponses(new Response(200, [], '[{"ticker":"TSLA"}]'));
@@ -303,7 +341,7 @@ final class AdanosClientTest extends TestCase
 
     public function testPolymarketGraphErrorsPreserveStatusAndTicker(): void
     {
-        foreach ([['BK', 404], ['BRK.B', 422], ['BRK-B', 422], ['$AAPL', 422], ['BRK', 503]] as [$ticker, $status]) {
+        foreach ([['PTY', 404], ['BRK.B', 422], ['BRK-B', 422], ['$AAPL', 422], ['BRK', 503]] as [$ticker, $status]) {
             $client = $this->clientWithResponses(new Response(
                 $status,
                 ['X-Request-ID' => 'graph-error'],
