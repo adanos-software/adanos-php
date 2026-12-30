@@ -454,6 +454,28 @@ final class AdanosClientTest extends TestCase
         }
     }
 
+    public function testDaysIsDeprecatedButStillSent(): void
+    {
+        $client = $this->clientWithResponses(new Response(200, [], '[]'));
+        $messages = [];
+        set_error_handler(static function (int $type, string $message) use (&$messages): bool {
+            $messages[] = $message;
+
+            return true;
+        }, E_USER_DEPRECATED);
+
+        try {
+            $client->reddit->trending(['days' => 7]);
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertCount(1, $messages);
+        self::assertStringContainsString('Use "from" and "to" instead', $messages[0]);
+        parse_str($this->history[0]['request']->getUri()->getQuery(), $query);
+        self::assertSame('7', $query['days']);
+    }
+
     public function testCompatibilityClientExtendsPrimaryClient(): void
     {
         $client = new StockSentimentClient(

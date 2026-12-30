@@ -178,8 +178,8 @@ $client->reddit->trending([
 ]);
 ```
 
-`days` remains available as a legacy v1-compatible shorthand. Do not send
-`from`, `to`, and `days` together.
+`days` is deprecated and works until API 2.0.0. The SDK reports it as
+`E_USER_DEPRECATED`. Do not send it together with `from`.
 
 ## Configuration
 
